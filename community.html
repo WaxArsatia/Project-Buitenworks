@@ -118,28 +118,23 @@
 <!-- auth modal -->
 <div class="modal" id="authModal" aria-hidden="true">
   <div class="modal-panel auth-panel" role="dialog" aria-modal="true">
-    <button class="modal-close" id="closeAuth" aria-label="close">✕</button>
+    <button class="modal-close" id="closeAuth" aria-label="close" type="button">✕</button>
+    <p class="auth-demo-notice">Demo profiles are stored only in this browser. Do not enter sensitive information.</p>
     <div class="auth-tabs">
-      <button class="auth-tab active" data-mode="login">Login</button>
-      <button class="auth-tab" data-mode="signup">Sign Up</button>
+      <button class="auth-tab active" data-mode="login" type="button">Use Demo Profile</button>
+      <button class="auth-tab" data-mode="signup" type="button">Create Demo Profile</button>
     </div>
     <form id="loginForm" class="auth-form auth-form-login">
       <label for="loginEmail">Email</label>
-      <input type="email" id="loginEmail" name="email" required>
-      <label for="loginPassword">Password</label>
-      <input type="password" id="loginPassword" name="password" required>
-      <button class="btn primary" type="submit">Login</button>
+      <input type="email" id="loginEmail" name="email" autocomplete="email" required>
+      <button class="btn primary" type="submit">Use Demo Profile</button>
     </form>
     <form id="signupForm" class="auth-form auth-form-signup" style="display:none">
       <label for="signupName">Name</label>
       <input type="text" id="signupName" name="name" required>
       <label for="signupEmail">Email</label>
       <input type="email" id="signupEmail" name="email" required>
-      <label for="signupPassword">Password</label>
-      <input type="password" id="signupPassword" name="password" required>
-      <label for="signupBirthdate">Birthdate</label>
-      <input type="date" id="signupBirthdate" name="birthdate">
-      <button class="btn primary" type="submit">Create Account</button>
+      <button class="btn primary" type="submit">Create Demo Profile</button>
     </form>
     <div id="authError" class="auth-error"></div>
   </div>

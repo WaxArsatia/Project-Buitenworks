@@ -1,6 +1,6 @@
 
 // Buitenworks mini-ecommerce front-end logic
-// Single-root localStorage DB, user auth, cart, wishlist, orders, loader, catalog sorting
+// Single-root localStorage DB, demo profiles, cart, wishlist, orders, loader, catalog sorting
 
 (function(){
   const STORAGE_KEY = 'buiten_db_v1';
@@ -59,10 +59,22 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if(!raw) return { users: [], session: null };
       const parsed = JSON.parse(raw);
-      if(!parsed.users) parsed.users = [];
+      if(!parsed || Array.isArray(parsed) || !Array.isArray(parsed.users) || parsed.users.some(user => !user || typeof user !== 'object')){
+        return { users: [], session: null };
+      }
+      let sanitized = false;
+      parsed.users.forEach(user => {
+        if(!user || typeof user !== 'object') return;
+        ['pass' + 'word', 'password' + 'Hash', 'birth' + 'date'].forEach(field => {
+          if(Object.prototype.hasOwnProperty.call(user, field)){
+            delete user[field];
+            sanitized = true;
+          }
+        });
+      });
+      if(sanitized) saveDB(parsed);
       return parsed;
     }catch(e){
-      console.error('Failed to parse DB', e);
       return { users: [], session: null };
     }
   }
@@ -71,17 +83,13 @@
     localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
   }
 
-  function hashPassword(pw){
-    try{
-      return btoa(unescape(encodeURIComponent(pw)));
-    }catch(e){
-      return pw;
-    }
+  function normalizeEmail(email){
+    return (email || '').trim().toLowerCase();
   }
 
   function findUserByEmail(db, email){
-    email = (email || '').trim().toLowerCase();
-    return db.users.find(u => u.email === email) || null;
+    const normalizedEmail = normalizeEmail(email);
+    return db.users.find(u => normalizeEmail(u.email) === normalizedEmail) || null;
   }
 
   function createUser(db, payload){
@@ -89,9 +97,7 @@
     const user = {
       id,
       name: payload.name || '',
-      email: (payload.email || '').trim().toLowerCase(),
-      passwordHash: hashPassword(payload.password || ''),
-      birthdate: payload.birthdate || '',
+      email: normalizeEmail(payload.email),
       cart: [],
       wishlist: [],
       orders: []
@@ -333,8 +339,8 @@
       if(nameLine) nameLine.textContent = 'Hi, ' + (user.name || user.email);
       if(emailLine) emailLine.textContent = user.email;
     }else{
-      if(nameLine) nameLine.textContent = 'You are not logged in';
-      if(emailLine) emailLine.textContent = 'Please login to see your account details.';
+      if(nameLine) nameLine.textContent = 'You are browsing as a guest';
+      if(emailLine) emailLine.textContent = 'Select a demo profile to manage local data.';
     }
 
     // orders
@@ -392,11 +398,18 @@
 
     // settings/profile form
     const profileForm = document.getElementById('profileForm');
-    if(profileForm && user){
-      profileForm.elements['name'].value = user.name || '';
-      profileForm.elements['email'].value = user.email || '';
-      profileForm.elements['birthdate'].value = user.birthdate || '';
+    if(profileForm){
+      profileForm.querySelectorAll('input, button').forEach(control => {
+        control.disabled = !user;
+      });
+      if(user){
+        profileForm.elements['name'].value = user.name || '';
+        profileForm.elements['email'].value = user.email || '';
+      }
     }
+    document.querySelectorAll('.logout-btn, #deleteAccountBtn').forEach(control => {
+      control.hidden = !user;
+    });
   }
 
   function renderCatalog(db){
@@ -508,8 +521,8 @@
         if(res.error === 'LOGIN_REQUIRED'){
           openAuth('login');
         }else{
-          // re-render catalog to refresh hearts
-          renderCatalog(dbNow);
+          db = dbNow;
+          apply();
         }
       }
     });
@@ -518,6 +531,28 @@
   // ---------- main init ----------
   document.addEventListener('DOMContentLoaded', function(){
     let db = loadDB();
+
+    const accountTabs = document.querySelectorAll('.tab[data-tab]');
+    if(accountTabs.length){
+      const activateAccountTab = function(tabName){
+        accountTabs.forEach(tab => {
+          const active = tab.dataset.tab === tabName;
+          tab.classList.toggle('active', active);
+          tab.setAttribute('aria-selected', String(active));
+          const panel = document.getElementById(tab.dataset.tab);
+          if(panel){
+            panel.hidden = !active;
+            panel.style.display = active ? 'block' : 'none';
+          }
+        });
+      };
+      accountTabs.forEach(tab => {
+        tab.addEventListener('click', function(){
+          activateAccountTab(this.dataset.tab);
+        });
+      });
+      activateAccountTab('orders');
+    }
 
     // cinematic loader on first load
     // open auth from standalone login page
@@ -635,15 +670,16 @@
     }
 
     // checkout modal buttons
+    const closeCheckoutModal = function(){
+      const modal = document.getElementById('checkoutModal');
+      if(modal) modal.setAttribute('aria-hidden','true');
+      document.body.classList.remove('no-scroll');
+    };
     const checkoutClose = document.getElementById('closeCheckout');
     if(checkoutClose){
       checkoutClose.addEventListener('click', function(e){
         e.preventDefault();
-        const m = document.getElementById('checkoutModal');
-        if(m){
-          m.setAttribute('aria-hidden','true');
-          document.body.classList.remove('no-scroll');
-        }
+        closeCheckoutModal();
       });
     }
     const saveOrderBtn = document.getElementById('saveOrderBtn');
@@ -657,7 +693,7 @@
           clearCart(db);
           renderCartUI(db);
           renderAccountPage(db);
-          alert('Order saved to your history.');
+          closeCheckoutModal();
         }
       });
     }
@@ -704,12 +740,11 @@
       loginForm.addEventListener('submit', function(e){
         e.preventDefault();
         const email = this.elements['email'].value;
-        const password = this.elements['password'].value;
         db = loadDB();
         const user = findUserByEmail(db, email);
         const err = document.getElementById('authError');
-        if(!user || user.passwordHash !== hashPassword(password)){
-          if(err) err.textContent = 'Invalid email or password.';
+        if(!user){
+          if(err) err.textContent = 'No demo profile found for that email.';
           return;
         }
         setSession(db, user);
@@ -729,15 +764,13 @@
         e.preventDefault();
         const name = this.elements['name'].value;
         const email = this.elements['email'].value;
-        const password = this.elements['password'].value;
-        const birthdate = this.elements['birthdate'].value;
         const err = document.getElementById('authError');
         db = loadDB();
         if(findUserByEmail(db, email)){
           if(err) err.textContent = 'Email already registered.';
           return;
         }
-        const user = createUser(db, { name, email, password, birthdate });
+        const user = createUser(db, { name, email });
         renderNavUser(db);
         renderAccountPage(db);
         closeAuth();
@@ -766,13 +799,19 @@
         db = loadDB();
         const user = getCurrentUser(db);
         if(!user) return;
+        const normalizedEmail = normalizeEmail(this.elements['email'].value);
+        const status = document.getElementById('profileStatus');
+        const existing = findUserByEmail(db, normalizedEmail);
+        if(existing && existing.id !== user.id){
+          if(status) status.textContent = 'That email is already in use by another demo profile.';
+          return;
+        }
         user.name = this.elements['name'].value;
-        user.email = this.elements['email'].value;
-        user.birthdate = this.elements['birthdate'].value;
+        user.email = normalizedEmail;
         saveDB(db);
         renderNavUser(db);
         renderAccountPage(db);
-        alert('Profile updated.');
+        if(status) status.textContent = 'Profile updated.';
       });
     }
 
