@@ -1,10 +1,11 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>About - Buitenworks</title><link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700;800&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"></head>
+<head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="description" content="Learn about the mission, vision, and creative journey behind Buitenworks streetwear."/><meta name="theme-color" content="#ffffff"/><title>About - Buitenworks</title><link rel="icon" href="assets/buitenworks-logo.jpg" type="image/jpeg"/><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700;800&amp;family=Poppins:wght@300;400;600&amp;display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"></head>
 <body>
-<nav class="site-nav">
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<nav class="site-nav" aria-label="Primary navigation">
   <div class="nav-inner">
-    <a class="nav-left" href="index.html"><img src="assets/buitenworks-logo.png" class="logo" alt="Buitenworks"></a>
+    <a class="nav-left" href="index.html" aria-label="Buitenworks home"><img src="assets/buitenworks-logo.jpg" class="logo" alt="Buitenworks" width="554" height="144"></a>
     <div class="nav-center">
       <a href="catalog.html">Catalog</a>
       <a href="community.html">Community</a>
@@ -12,14 +13,13 @@
       <a href="about.html" class="active">About</a>
     </div>
     <div class="nav-right">
-      <button class="lang-badge"><span class="flag"/> IDR</button>
-      <button id="cartBtn" class="ghost">Cart</button>
-      <button id="loginBtn" class="primary-outline">Login</button>
+      <button id="cartBtn" class="ghost" type="button">Cart</button>
+      <button id="loginBtn" class="primary-outline" type="button">Login</button>
     </div>
   </div>
 </nav>
 
-<main class="blog-page">
+<main class="blog-page" id="main-content">
   <header class="blog-header">
     <h1>About Us</h1>
     <p>Learn more about our mission, vision, and journey here.</p>
@@ -42,21 +42,21 @@
 
 <script src="scripts.js"></script>
 <!-- global loader -->
-<div id="pageLoader" class="page-loader" aria-hidden="true">
+<div id="pageLoader" class="page-loader" aria-hidden="true" hidden inert>
   <div class="loader-inner">
-    <img src="assets/buitenworks-logo.png" alt="Buitenworks" class="loader-logo">
+    <img src="assets/buitenworks-logo.jpg" alt="Buitenworks" class="loader-logo" width="554" height="144">
     <div class="loader-bar">
       <div class="loader-bar-fill"></div>
     </div>
-    <div class="loader-text">Loading experience...</div>
+    <div class="loader-text">Loading experience…</div>
   </div>
 </div>
 
 <!-- cart drawer -->
-<aside id="cartDrawer" class="cart-drawer" aria-hidden="true">
+<aside id="cartDrawer" class="cart-drawer" role="dialog" aria-modal="true" aria-label="Shopping cart" aria-hidden="true" hidden inert>
   <div class="cart-head">
     <div class="cart-head-title">Cart</div>
-    <button id="closeCart" class="cart-close-btn">✕</button>
+    <button id="closeCart" class="cart-close-btn" type="button" aria-label="Close cart">✕</button>
   </div>
   <div class="cart-body">
     <div id="cartEmpty" class="cart-empty">Your cart is empty.</div>
@@ -67,15 +67,16 @@
       <span>Total</span>
       <span id="cartTotal">Rp 0</span>
     </div>
-    <button id="checkoutBtn" class="btn primary">Checkout</button>
-    <button id="clearCartBtn" class="btn btn-outline">Clear Cart</button>
+    <button id="checkoutBtn" class="btn primary" type="button">Checkout</button>
+    <button id="clearCartBtn" class="btn btn-outline" type="button">Clear Cart</button>
   </div>
 </aside>
 
 <!-- auth modal -->
-<div class="modal" id="authModal" aria-hidden="true">
-  <div class="modal-panel auth-panel" role="dialog" aria-modal="true">
-    <button class="modal-close" id="closeAuth" aria-label="close" type="button">✕</button>
+<div class="modal" id="authModal" aria-hidden="true" hidden inert>
+  <div class="modal-panel auth-panel" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <button class="modal-close" id="closeAuth" aria-label="Close demo profile" type="button">✕</button>
+    <h2 id="authTitle">Demo Profile</h2>
     <p class="auth-demo-notice">Demo profiles are stored only in this browser. Do not enter sensitive information.</p>
     <div class="auth-tabs">
       <button class="auth-tab active" data-mode="login" type="button">Use Demo Profile</button>
@@ -83,31 +84,31 @@
     </div>
     <form id="loginForm" class="auth-form auth-form-login">
       <label for="loginEmail">Email</label>
-      <input type="email" id="loginEmail" name="email" autocomplete="email" required>
+      <input type="email" id="loginEmail" name="email" autocomplete="email" spellcheck="false" required>
       <button class="btn primary" type="submit">Use Demo Profile</button>
     </form>
-    <form id="signupForm" class="auth-form auth-form-signup" style="display:none">
+    <form id="signupForm" class="auth-form auth-form-signup" hidden>
       <label for="signupName">Name</label>
-      <input type="text" id="signupName" name="name" required>
+      <input type="text" id="signupName" name="name" autocomplete="name" required>
       <label for="signupEmail">Email</label>
-      <input type="email" id="signupEmail" name="email" required>
+      <input type="email" id="signupEmail" name="email" autocomplete="email" spellcheck="false" required>
       <button class="btn primary" type="submit">Create Demo Profile</button>
     </form>
-    <div id="authError" class="auth-error"></div>
+    <div id="authError" class="auth-error" role="status" aria-live="polite"></div>
   </div>
 </div>
 
 <!-- checkout modal -->
-<div class="modal" id="checkoutModal" aria-hidden="true">
-  <div class="modal-panel checkout-panel" role="dialog" aria-modal="true">
-    <button class="modal-close" id="closeCheckout" aria-label="close">✕</button>
-    <h3>Checkout Options</h3>
+<div class="modal" id="checkoutModal" aria-hidden="true" hidden inert>
+  <div class="modal-panel checkout-panel" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
+    <button class="modal-close" id="closeCheckout" aria-label="Close checkout" type="button">✕</button>
+    <h2 id="checkoutTitle">Checkout Options</h2>
     <div class="checkout-body">
       <p>Your items will be saved to your order history. You can then continue to Shopee to complete payment.</p>
     </div>
     <div class="checkout-actions">
-      <button id="saveOrderBtn" class="btn btn-outline">Save Order Only</button>
-      <button id="saveAndGoBtn" class="btn primary">Save & Continue to Shopee</button>
+      <button id="saveOrderBtn" class="btn btn-outline" type="button">Save Order Only</button>
+      <button id="saveAndGoBtn" class="btn primary" type="button">Save &amp; Continue to Shopee</button>
     </div>
   </div>
 </div>
