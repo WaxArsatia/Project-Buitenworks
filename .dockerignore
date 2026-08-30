@@ -1,0 +1,17 @@
+.git
+.github
+.idea
+.vscode
+plans
+node_modules
+test-results
+playwright-report
+tests
+README.md
+compose.yaml
+Dockerfile
+.dockerignore
+package.json
+package-lock.json
+playwright.config.js
+*.swp
