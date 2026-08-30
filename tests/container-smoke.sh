@@ -2,9 +2,8 @@
 set -euo pipefail
 
 bind_address="${BUITENWORKS_BIND_ADDRESS:-127.0.0.1}"
-port="${BUITENWORKS_PORT:-8080}"
+port="${PUBLISH_PORT:-3000}"
 base_url="http://${bind_address}:${port}"
-compose_project="${COMPOSE_PROJECT_NAME:-buitenworks_plan004}"
 
 fail() {
   printf 'container smoke failed: %s\n' "$*" >&2
@@ -84,8 +83,8 @@ csp="$(header_value / 'Content-Security-Policy')"
 [[ "$csp" != *'unsafe-inline'* && "$csp" != *'unsafe-eval'* ]] || fail 'Content-Security-Policy permits unsafe script or style execution'
 [[ "$csp" != *'navigate-to'* ]] || fail 'Content-Security-Policy contains unsupported navigate-to'
 
-container_id="$(docker compose -p "$compose_project" ps -q web)"
-[[ -n "$container_id" ]] || fail "web container not found for compose project $compose_project"
+container_id="$(docker compose ps -q web)"
+[[ -n "$container_id" ]] || fail 'web container not found for the active Compose project'
 container_user="$(docker inspect --format '{{.Config.User}}' "$container_id")"
 [[ -n "$container_user" && "$container_user" != '0' && "$container_user" != 'root' ]] || fail "container user is ${container_user:-missing}"
 [[ "$(docker inspect --format '{{.HostConfig.ReadonlyRootfs}}' "$container_id")" == true ]] || fail 'container root filesystem is writable'

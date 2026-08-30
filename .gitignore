@@ -3,3 +3,6 @@ playwright-report/
 test-results/
 .DS_Store
 plans/
+.env
+.env.*
+!.env.example

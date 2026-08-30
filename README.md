@@ -35,15 +35,18 @@ Project-Buitenworks/
 npm ci
 npx playwright install chromium
 npm run verify
+cp .env.example .env
 docker compose up -d --build
 npm run test:container
 docker compose down
 ```
 
-Container hanya dipublikasikan ke `127.0.0.1:8080` secara default. Gunakan `BUITENWORKS_BIND_ADDRESS` dan `BUITENWORKS_PORT` bila perlu mengubah alamat atau port, misalnya:
+Docker Compose membaca `.env` secara otomatis. Atur port yang dipublikasikan pada host melalui `PUBLISH_PORT`:
 
-```bash
-BUITENWORKS_PORT=8081 docker compose up -d --build
+```dotenv
+PUBLISH_PORT=3000
 ```
+
+Port internal container tetap `8080`. File `.env` tidak disimpan di Git; gunakan `.env.example` sebagai template untuk setiap deployment.
 
 Untuk akses TLS atau publik, tempatkan container di belakang reverse proxy eksternal. Konfigurasi tersebut bukan bagian dari proyek ini.
